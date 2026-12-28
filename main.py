@@ -11,11 +11,11 @@ ln_k = np.log(k)
 print("\n")
 print("************************* Starting the simulation ************************* ")
 
-tsv, nsv = integrate(rhs, n_k, (0.0, 0.1),  1e-6, k, n_left_fix, dlnk)
+ts, ns = integrate(rhs, n_k, (0.0, 0.1),  1e-6, k, n_left_fix, dlnk)
 
-plot_results(tsv, nsv, n_snap = 7, k = k, save_path = "outputs/Diffusion_model_results.png", show = False)
+plot_results(ts, ns, n_snap = 7, k = k, save_path = "outputs/Diffusion_model_results.png", show = False)
 
-p_final = np.gradient(np.log(np.maximum(nsv[-1], 1e-30)), ln_k)
+p_final = np.gradient(np.log(np.maximum(ns[-1], 1e-30)), ln_k)
 p_final = np.mean(p_final[135:165])
 
 print("errore relativo sull'ultimo esponente di power law: ", np.abs(p_final + 5/6))

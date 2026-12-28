@@ -44,10 +44,10 @@ def apply_bc(n, k, n_left_fix, buf_left = 6, buf_right = 6, fit_points = 2):
 
     return n
 
-def rhs(k, dlnk, p):
+def rhs(t, n_k, k, dlnk, p, n_left_fix):
 
     I = -4
-    n_k = initial_condition(1, k, p)
+    n_k = apply_bc(n_k, k, n_left_fix, buf_left = 6, buf_right = 6, fit_points = 4)
 
     R_k = (-(9/2) * I * k**(5/2) * n_k**3 ) * (2 * p**2 + p)
 
@@ -56,20 +56,23 @@ def rhs(k, dlnk, p):
     F_k = -2 * k**(1/2) * dR_dk
     
     omega_k = k**(1/2)
-    return F_k*omega_k + R_k
 
-def crank_nicolson_step(rhs, t, n, dt, k, n_left_fix, dlnk , n_iter = 4):
-    f_n = rhs(t, n, k, n_left_fix, dlnk)             
+    dndt = F_k*omega_k + R_k
+    dndt[:6] = 0.0
+    return dndt
 
-    n_next = n + dt * f_n                    
+def crank_nicolson_step(rhs, t, n_k, dt, k, n_left_fix, dlnk , p, n_iter = 4):
+    f_n = rhs(t, n_k, k, dlnk, p, n_left_fix)             
+
+    n_next = n_k + dt * f_n                    
 
     for _ in range(n_iter):
         f_next = rhs(t + dt, n_next, k, n_left_fix, dlnk)  
-        n_next = n + (dt/2) * (f_n + f_next)  
+        n_next = n_k + (dt/2) * (f_n + f_next)  
 
     return n_next
 
-def integrate(rhs, n0, t_span, dt, k, n_left_fix, dlnk ):
+def integrate(rhs, n0, t_span, dt, k, n_left_fix, dlnk, p ):
     t0, tf = t_span
     n_step = int(np.ceil((tf-t0)/dt))
 
@@ -80,7 +83,7 @@ def integrate(rhs, n0, t_span, dt, k, n_left_fix, dlnk ):
     ns = [n.copy()]
 
     for _ in range(n_step):
-        n = crank_nicolson_step(rhs, t, n, dt, k, n_left_fix, dlnk, n_iter = 4)
+        n = crank_nicolson_step(rhs, t, n, dt, k, n_left_fix, dlnk, p, n_iter = 4)
         n = apply_bc(n, k, n_left_fix, buf_left=6, buf_right=6, fit_points=4)
         n = np.maximum(n, 1)
 
