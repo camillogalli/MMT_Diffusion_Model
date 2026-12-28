@@ -44,8 +44,19 @@ def apply_bc(n, k, n_left_fix, buf_left = 6, buf_right = 6, fit_points = 2):
 
     return n
 
-def rhs():
-    pass
+def rhs(k, dlnk, p):
+
+    I = -4
+    n_k = initial_condition(1, k, p)
+
+    R_k = (-(9/2) * I * k**(5/2) * n_k**3 ) * (2 * p**2 + p)
+
+    dR_dk = dndk_upwind(R_k, k, dlnk)
+
+    F_k = -2 * k**(1/2) * dR_dk
+    
+    omega_k = k**(1/2)
+    return F_k*omega_k + R_k
 
 def crank_nicolson_step(rhs, t, n, dt, k, n_left_fix, dlnk , eta1, eta2, n_iter = 4):
     f_n = rhs(t, n, k, n_left_fix, dlnk , eta1, eta2)             
