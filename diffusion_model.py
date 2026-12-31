@@ -36,7 +36,7 @@ def spectral_slope(n, k, dlnk):
 
 def apply_bc(n, k, n_left_fix, buf_left = 6, buf_right = 6, fit_points = 2):
 
-    n = n.copy()
+    n = np.maximum(n.copy(), 1e-30)
 
     n[:buf_left] = n_left_fix
 
@@ -93,7 +93,8 @@ def integrate(rhs, n0, t_span, dt, k, n_left_fix, dlnk ):
     for _ in range(n_step):
         n = crank_nicolson_step(rhs, t, n, dt, k, n_left_fix, dlnk, n_iter = 4)
         n = apply_bc(n, k, n_left_fix, buf_left=6, buf_right=6, fit_points=4)
-        n = np.maximum(n, 1)
+
+        n = np.maximum(n, 1e-30)
 
         t += dt
         ts.append(t)
