@@ -75,7 +75,7 @@ def crank_nicolson_step(rhs, t, n_k, dt, k, n_left_fix, dlnk , n_iter = 4):
     n_next = n_k + dt * f_n                    
 
     for _ in range(n_iter):
-        f_next = rhs(t + dt, n_next, k, n_left_fix, dlnk)  
+        f_next = rhs(t + dt, n_next, k, dlnk, n_left_fix)  
         n_next = n_k + (dt/2) * (f_n + f_next)  
 
     return n_next
