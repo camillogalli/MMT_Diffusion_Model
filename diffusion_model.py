@@ -27,6 +27,13 @@ def d2ndk2_center(n, k, dlnk):
 
     return (d2n_dlnk2 - M) / (k**2)
 
+def spectral_slope(n, k, dlnk):
+    dndk = dndk_upwind(n, k, dlnk)
+
+    p = k * (dndk/n)
+
+    return p
+
 def apply_bc(n, k, n_left_fix, buf_left = 6, buf_right = 6, fit_points = 2):
 
     n = n.copy()
@@ -44,10 +51,11 @@ def apply_bc(n, k, n_left_fix, buf_left = 6, buf_right = 6, fit_points = 2):
 
     return n
 
-def rhs(t, n_k, k, dlnk, p, n_left_fix):
+def rhs(t, n_k, k, dlnk, n_left_fix):
 
     I = -4
     n_k = apply_bc(n_k, k, n_left_fix, buf_left = 6, buf_right = 6, fit_points = 4)
+    p = spectral_slope(n_k, k, dlnk)
 
     R_k = (-(9/2) * I * k**(5/2) * n_k**3 ) * (2 * p**2 + p)
 
@@ -61,8 +69,8 @@ def rhs(t, n_k, k, dlnk, p, n_left_fix):
     dndt[:6] = 0.0
     return dndt
 
-def crank_nicolson_step(rhs, t, n_k, dt, k, n_left_fix, dlnk , p, n_iter = 4):
-    f_n = rhs(t, n_k, k, dlnk, p, n_left_fix)             
+def crank_nicolson_step(rhs, t, n_k, dt, k, n_left_fix, dlnk , n_iter = 4):
+    f_n = rhs(t, n_k, k, dlnk, n_left_fix)             
 
     n_next = n_k + dt * f_n                    
 
@@ -72,7 +80,7 @@ def crank_nicolson_step(rhs, t, n_k, dt, k, n_left_fix, dlnk , p, n_iter = 4):
 
     return n_next
 
-def integrate(rhs, n0, t_span, dt, k, n_left_fix, dlnk, p ):
+def integrate(rhs, n0, t_span, dt, k, n_left_fix, dlnk ):
     t0, tf = t_span
     n_step = int(np.ceil((tf-t0)/dt))
 
@@ -83,7 +91,7 @@ def integrate(rhs, n0, t_span, dt, k, n_left_fix, dlnk, p ):
     ns = [n.copy()]
 
     for _ in range(n_step):
-        n = crank_nicolson_step(rhs, t, n, dt, k, n_left_fix, dlnk, p, n_iter = 4)
+        n = crank_nicolson_step(rhs, t, n, dt, k, n_left_fix, dlnk, n_iter = 4)
         n = apply_bc(n, k, n_left_fix, buf_left=6, buf_right=6, fit_points=4)
         n = np.maximum(n, 1)
 
