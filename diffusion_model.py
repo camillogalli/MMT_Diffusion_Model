@@ -98,7 +98,7 @@ def integrate(rhs, n0, t_span, dt, k, n_left_fix, dlnk ):
         n = crank_nicolson_step(rhs, t, n, dt, k, n_left_fix, dlnk, n_iter = 4)
         n = apply_bc(n, k, n_left_fix, buf_left=6, buf_right=6, fit_points=4)
 
-        n = np.maximum(n, 1e-30)
+        n = np.maximum(n, 1e-20)
 
         t += dt
         ts.append(t)

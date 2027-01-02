@@ -4,7 +4,7 @@ from diffusion_model import (integrate,  plot_results, k_space, initial_conditio
 k, dlnk = k_space(1e-3, 1, 100)
 k0 = k[25]
 n_k = initial_condition(1.0*k[0]**(0.7), k, -0.7)
-n_k_gaus = initial_condition_gaussian(1.0*k[0]**(5/6), k, k0, 0.4, 0.5, -5/6) 
+n_k_gaus = initial_condition_gaussian(1.0*k[0]**(5/6), k, k0, 0.6, 0.3, -5/6) 
 
 n_left_fix = n_k[:6].copy() 
 n_left_fix_g = n_k_gaus[:6].copy()
@@ -14,8 +14,8 @@ ln_k = np.log(k)
 print("\n")
 print("************************* Starting the simulation ************************* ")
 
-ts, ns = integrate(rhs, n_k, (0.0, 10),  1e-4, k, n_left_fix, dlnk)
-tsg, nsg = integrate(rhs, n_k_gaus, (0.0, 10),  1e-4, k, n_left_fix_g, dlnk)
+ts, ns = integrate(rhs, n_k, (0.0, 50),  1e-5, k, n_left_fix, dlnk)
+tsg, nsg = integrate(rhs, n_k_gaus, (0.0, 50),  1e-5, k, n_left_fix_g, dlnk)
 
 plot_results(ts, ns, n_snap = 7, k = k, save_path = "outputs/Diffusion_model_results.png", show = False)
 plot_results(tsg, nsg, n_snap = 7, k = k, save_path = "outputs/Diffusion_model_results_gaussian_bump.png", show = False)
